@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>شبیه ساز هوشمند مثلثات</title>
+<style>
+:root{
+  --pink:#ff6fb1;
+  --purple:#8a6cff;
+  --blue:#4facfe;
+}
+
+/* بدنه و پس‌زمینه هندسی حرفه‌ای */
+body{
+  margin:0;
+  font-family:Tahoma,Arial;
+  direction:rtl;
+  overflow-x:hidden;
+  min-height:100vh;
+  position:relative;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,0.05) 0 2px,transparent 2px 50px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,0.05) 0 2px,transparent 2px 50px),
+    linear-gradient(135deg,var(--pink),var(--purple),var(--blue));
+}
+
+/* هدر صورتی حرفه‌ای */
+.header{
+  background: linear-gradient(135deg,var(--pink),var(--purple));
+  color:#fff;
+  padding:22px;
+  text-align:center;
+  border-radius:0 0 25px 25px;
+  margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.3);
+  position:relative;
+}
+
+/* دکمه سه نقطه حرفه‌ای */
+.menu-btn{
+  position:absolute;
+  top:18px;
+  right:18px;
+  font-size:30px;
+  cursor:pointer;
+  color:#fff;
+  font-weight:bold;
+  transition:0.4s;
+}
+.menu-btn:hover{
+  transform:scale(1.4) rotate(10deg);
+  color:#ffe6f0;
+}
+
+/* کارت‌ها */
+section{
+  background:rgba(255,255,255,0.9);
+  margin:16px;
+  padding:22px;
+  border-radius:28px;
+  box-shadow:0 25px 50px rgba(0,0,0,0.25);
+  transition:0.3s;
+}
+section:hover{
+  transform:translateY(-5px);
+}
+
+/* عناوین */
+h2{margin-top:0;}
+
+/* Input & Button */
+input,button{
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border-radius:18px;
+  border:none;
+  font-size:16px;
+  transition:0.3s;
+}
+button{
+  background:linear-gradient(135deg,var(--pink),var(--purple),var(--blue));
+  color:#fff;
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  transition:all 0.4s ease;
+}
+button:hover{
+  transform:scale(1.08) rotate(-2deg);
+  box-shadow:0 15px 40px rgba(0,0,0,0.35);
+}
+button:active{
+  transform:scale(0.95);
+  box-shadow:0 0 30px var(--purple);
+}
+
+/* نتیجه */
+.result{
+  background:linear-gradient(135deg,rgba(79,172,254,0.2),rgba(255,111,177,0.2));
+  padding:16px;
+  border-radius:18px;
+  margin-top:10px;
+  font-weight:bold;
+  text-align:center;
+  transform:scale(1);
+  transition:transform 0.3s ease;
+}
+.result.show{
+  animation: pop 0.4s ease-out;
+}
+@keyframes pop{
+  0% {transform:scale(0.7);opacity:0;}
+  60% {transform:scale(1.05);opacity:1;}
+  100% {transform:scale(1);}
+}
+
+/* Canvas مثلث */
+canvas{
+  width:100%;
+  max-width:360px;
+  border-radius:18px;
+  border:3px solid var(--purple);
+  margin:15px auto;
+  display:block;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,0.06) 0 1px,transparent 1px 20px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,0.06) 0 1px,transparent 1px 20px),
+    #fff;
+}
+
+/* پنل اطلاعات */
+.about-panel{
+  position:fixed;
+  inset:0;
+  background:
+    repeating-linear-gradient(45deg,rgba(0,0,0,0.03) 0 20px,transparent 20px 40px),
+    linear-gradient(135deg,#fff,#f5ebff);
+  transform:translateY(100%);
+  transition:0.5s;
+  z-index:2000;
+  padding:20px;
+  overflow-y:auto;
+  border-radius:20px 20px 0 0;
+}
+.about-panel.show{ transform:translateY(0); }
+.close-btn{
+  text-align:left;
+  font-size:24px;
+  color:var(--pink);
+  cursor:pointer;
+  font-weight:bold;
+}
+
+/* اشکال هندسی حرفه‌ای */
+.shape {
+  position:absolute;
+  opacity:0.7;
+  pointer-events:none;
+  filter:drop-shadow(0 0 4px rgba(0,0,0,0.2));
+  transition:top 0.05s linear;
+}
+</style>
+</head>
+
+<body>
+<div class="header">
+  <h1>شبیه ساز هوشمند مثلثات</h1>
+  <p>پروژه ی تعاملی پودمان ۵ ریاضی دهم فنی</p>
+  <div class="menu-btn">⋮</div>
+</div>
+
+<section>
+  <h2>🧮 محاسبات مثلثاتی</h2>
+  <input type="number" id="angle" placeholder="زاویه (درجه)">
+  <button id="calcTrigBtn">محاسبه</button>
+  <div class="result" id="trigResult"></div>
+</section>
+
+<section>
+  <h2>📏 رسم مثلث قائم‌الزاویه</h2>
+  <input type="number" id="simAngle" placeholder="زاویه">
+  <input type="number" id="hyp" placeholder="وتر">
+  <button id="simulateBtn">محاسبه و رسم</button>
+  <div class="result" id="simResult"></div>
+  <canvas id="triangleCanvas" width="350" height="250"></canvas>
+</section>
+
+<section>
+  <h2>🔺 تشابه مثلث‌ها</h2>
+  <input type="number" id="a1" placeholder="ضلع مثلث کوچک">
+  <input type="number" id="a2" placeholder="ضلع متناظر بزرگ">
+  <input type="number" id="b1" placeholder="ضلع دیگر کوچک">
+  <button id="calcSimilBtn">محاسبه ضلع مجهول</button>
+  <div class="result" id="similResult"></div>
+</section>
+
+<section>
+  <h2>📚 فرمول‌های مهم</h2>
+  <p style="line-height:2">
+    sin = مقابل / وتر<br>
+    cos = مجاور / وتر<br>
+    tan = مقابل / مجاور<br><br>
+    نسبت تشابه = ضلع بزرگ / ضلع کوچک<br>
+    ضلع مجهول = ضلع متناظر × نسبت تشابه
+  </p>
+</section>
+
+<div class="about-panel" id="aboutPanel">
+  <div class="close-btn">✖</div>
+  <h2>📘 درباره پروژه</h2>
+  <p><b>هدف:</b> آموزش تعاملی مثلثات و تشابه مثلث‌ها</p>
+  <p><b>کاربرد:</b> کمک آموزشی در کلاس و تمرین در منزل</p>
+  <p><b>تعامل:</b> ورود داده و مشاهده فوری نتیجه و شکل</p>
+  <h3>👩‍💻 اعضای تیم تولید</h3>
+  <ul>
+    <li>محیا رمضانپور</li>
+    <li>مهدیه رمضانپور</li>
+    <li>محیا قديري</li>
+    <li>فاطمه پناهی</li>
+    <li>ثنا اسدی</li>
+    <li>آتنا حضرتی</li>
+    <li>مبینا حسین نژاد</li>
+  </ul>
+  <p style="margin-top:20px;font-weight:bold">
+    هنرستان نمونه دولتی آسیه<br>
+    کلاس ۱۰۳
+  </p>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+// پنل اطلاعات
+const aboutPanel=document.getElementById("aboutPanel");
+document.querySelector(".menu-btn").addEventListener("click",()=>aboutPanel.classList.add("show"));
+document.querySelector(".close-btn").addEventListener("click",()=>aboutPanel.classList.remove("show"));
+
+// مثلثات و تشابه
+function degToRad(d){return d*Math.PI/180;}
+function calcTrig(){let a=parseFloat(document.getElementById("angle").value);const r=document.getElementById("trigResult");if(isNaN(a)){r.innerHTML="زاویه معتبر وارد کنید";return;}let rad=degToRad(a);r.innerHTML=`sin = ${Math.sin(rad).toFixed(4)}<br>cos = ${Math.cos(rad).toFixed(4)}<br>tan = ${Math.tan(rad).toFixed(4)}`;r.classList.add("show");setTimeout(()=>r.classList.remove("show"),400);}
+function simulate(){let a=parseFloat(document.getElementById("simAngle").value);let h=parseFloat(document.getElementById("hyp").value);const r=document.getElementById("simResult");if(isNaN(a)||isNaN(h)){r.innerHTML="اعداد معتبر وارد کنید";return;}let opp=h*Math.sin(degToRad(a)),adj=h*Math.cos(degToRad(a));r.innerHTML=`مقابل = ${opp.toFixed(2)} | مجاور = ${adj.toFixed(2)}`;r.classList.add("show");setTimeout(()=>r.classList.remove("show"),400);drawTriangle(adj,opp);}
+function drawTriangle(adj,opp){let c=document.getElementById("triangleCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);let scale=Math.min((c.width-40)/adj,(c.height-40)/opp);let sx=30,sy=c.height-30;let x=sx+adj*scale,y=sy-opp*scale;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(x,sy);ctx.lineTo(sx,y);ctx.closePath();ctx.strokeStyle="#7b6cff";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#ff6fb1";ctx.font="14px Tahoma";ctx.fillText("مجاور",(sx+x)/2-15,sy+15);ctx.fillText("مقابل",sx-30,(sy+y)/2);}
+function calcSimilarity(){let a1v=parseFloat(document.getElementById("a1").value);let a2v=parseFloat(document.getElementById("a2").value);let b1v=parseFloat(document.getElementById("b1").value);const r=document.getElementById("similResult");if(isNaN(a1v)||isNaN(a2v)||isNaN(b1v)){r.innerHTML="همه مقادیر را وارد کنید";return;}let ratio=a2v/a1v,b2=b1v*ratio;r.innerHTML=`نسبت تشابه = ${ratio.toFixed(2)}<br>ضلع مجهول = ${b2.toFixed(2)}`;}
+
+// دکمه‌ها
+document.getElementById("calcTrigBtn").addEventListener("click",calcTrig);
+document.getElementById("simulateBtn").addEventListener("click",simulate);
+document.getElementById("calcSimilBtn").addEventListener("click",calcSimilarity);
+
+// اشکال هندسی متحرک حرفه‌ای
+const shapes=[],shapeTypes=['circle','square','triangle'];
+for(let i=0;i<30;i++){
+  const div=document.createElement('div');div.classList.add('shape');div.style.top=100+Math.random()*100+'%';div.style.left=Math.random()*100+'%';
+  const type=shapeTypes[Math.floor(Math.random()*3)];
+  if(type=='circle'){div.style.width='12px';div.style.height='12px';div.style.background='var(--pink)';div.style.borderRadius='50%';}
+  if(type=='square'){div.style.width='12px';div.style.height='12px';div.style.background='var(--purple)';div.style.borderRadius='5%';}
+  if(type=='triangle'){div.style.width='0';div.style.height='0';div.style.borderLeft='6px solid transparent';div.style.borderRight='6px solid transparent';div.style.borderBottom='12px solid var(--blue)';}
+  document.body.appendChild(div);shapes.push(div);
+}
+
+// حرکت اشکال به بالا با سرعت آرام
+function animateShapes(){shapes.forEach(s=>{let top=parseFloat(s.style.top);top-=0.2;if(top<-15) top=100;s.style.top=top+'%';});requestAnimationFrame(animateShapes);}
+animateShapes();
+
+});
+</script>
+</body>
+</html>
